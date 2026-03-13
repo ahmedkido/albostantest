@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>البستان | دليل منتجات الشركة</title>
+    
+    <!-- خط تجوال للأناقة والوضوح -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           المتغيرات والألوان (مستوحاة من الشعار)
+           ========================================================================== */
+        :root {
+            --brand-green: #2ca673;      /* الأخضر الرئيسي */
+            --brand-light: #e8f4ef;      /* خلفيات خضراء فاتحة جداً */
+            --brand-dark: #1b6646;       /* أخضر داكن */
+            
+            --text-main: #1a1a1a;
+            --text-secondary: #555555;
+            --text-light: #888888;
+            
+            --bg-main: #f0f2f5;          /* لون خلفية المحاكي */
+            --bg-card: #ffffff;
+            --border-color: #e5e7eb;
+            
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.12);
+            
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            
+            --header-height: 60px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            /* توسيط التطبيق لجعله يبدو كهاتف دائماً */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* نظام الشاشات (SPA Views) */
+        .app-view {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            animation: fadeIn 0.3s ease-in-out;
+            background: var(--bg-card);
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* حاوية الهاتف (Mobile View Only) */
+        .container {
+            width: 100%;
+            max-width: 430px; /* قياس شاشة هاتف محمول كبيرة (مثل iPhone Pro Max) */
+            background: var(--bg-card);
+            min-height: 100vh;
+            box-shadow: var(--shadow-md); /* ظل لإبراز الشاشة كجهاز */
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           الهيدر المشترك
+           ========================================================================== */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: var(--header-height);
+            padding: 0 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* ضبط الشعار ليتناسب مع أبعاد 2048x493 المرفقة */
+        .header-logo {
+            height: 38px;
+            width: 158px; /* يحافظ على نسبة العرض للارتفاع 4.15 */
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--brand-green);
+            flex-grow: 1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* ==========================================================================
+           الشاشة الأولى: الرئيسية (Home Screen)
+           ========================================================================== */
+        
+        .welcome-section {
+            background-color: var(--brand-light);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .welcome-section h1 {
+            font-size: 1.1rem;
+            color: var(--brand-green);
+            margin-bottom: 0.3rem;
+        }
+
+        .welcome-section p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .section-container {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        /* شبكة الأقسام والمنتجات للهاتف */
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .category-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--shadow-sm);
+        }
+
+        .category-card.selected {
+            border-color: var(--brand-green);
+            box-shadow: 0 0 0 2px rgba(44, 166, 115, 0.2);
+            background-color: #fafffb;
+        }
+
+        .category-img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-info {
+            padding: 0.6rem;
+            text-align: center;
+        }
+
+        .category-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--brand-green);
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card-img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .product-card-info {
+            padding: 0.6rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            color: var(--text-main);
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-card-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-spec-icons {
+            display: flex;
+            gap: 0.3rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.4rem;
+        }
+
+        .product-spec-icons span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            background: var(--brand-light);
+            border-radius: 4px;
+            color: var(--brand-green);
+        }
+        .product-spec-icons svg { width: 12px; height: 12px; fill: currentColor; }
+
+        footer {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            background: var(--bg-card);
+        }
+
+        .company-info {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* ==========================================================================
+           الشاشة الثانية: التفاصيل (Product Details Screen)
+           ========================================================================== */
+        
+        .details-main-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .product-info-section {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-value {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        
+        .info-value.title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--brand-green);
+        }
+
+        .gallery-section {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.4rem;
+        }
+
+        .gallery-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .specs-icons-section {
+            padding: 1.25rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            background: var(--brand-light);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .spec-icon-box {
+            text-align: center;
+            flex: 1;
+            padding: 0 0.2rem;
+        }
+
+        .spec-icon-box svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--brand-green);
+            margin-bottom: 0.3rem;
+        }
+
+        .spec-icon-desc {
+            font-size: 0.65rem;
+            color: var(--brand-dark);
+            font-weight: 700;
+        }
+
+        /* مسافة سفلية فارغة لضمان سهولة التمرير */
+        .bottom-spacing {
+            height: 40px;
+            background: var(--bg-card);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        
+        <!-- ==========================================
+             الشاشة الأولى: الرئيسية / الأقسام
+             ========================================== -->
+        <div id="view-home" class="app-view active">
+            <!-- الهيدر -->
+            <header>
+                <!-- الشعار مع fallback لصورة فارغة إذا لم يتم العثور عليه لتجنب الرمز المكسور -->
+                <img src="logo.png" alt="البستان" class="header-logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'158\\\' height=\\\'38\\\'><rect width=\\\'100%\\\' height=\\\'100%\\\' fill=\\\'transparent\\\'/></svg>';">
+                <div class="header-title">دليل المنتجات والمواصفات</div>
+                <!-- أيقونة القائمة (للزينة فقط في الدليل) -->
+                <button class="icon-btn" aria-label="القائمة">
+                    <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </button>
+            </header>
+
+            <div class="welcome-section">
+                <h1>البستان لتجهيز الحدائق</h1>
+                <p>الدليل الرقمي لمواصفات المنتجات والتجهيزات الخارجية.</p>
+            </div>
+
+            <!-- الأقسام -->
+            <div class="section-container">
+                <div class="section-title">التصنيفات</div>
+                <div class="grid-2-col" id="categories-container">
+                    <!-- تُولد برمجياً -->
+                </div>
+            </div>
+
+            <!-- المنتجات -->
+            <div class="section-container" style="border-bottom: none;">
+                <div class="section-title" id="products-section-title">قائمة المنتجات</div>
+                <div class="grid-2-col" id="products-container">
+                    <!-- تُولد برمجياً -->
+                </div>
+            </div>
+
+            <!-- الفوتر (معلومات فقط) -->
+            <footer>
+                <div class="company-info">
+                    دليل العرض المباشر للعملاء<br>
+                    © 2026 شركة البستان لتجهيز الحدائق.<br>
+                </div>
+            </footer>
+        </div>
+
+        <!-- ==========================================
+             الشاشة الثانية: تفاصيل المنتج (دليل المعلومات)
+             ========================================== -->
+        <div id="view-details" class="app-view">
+            <!-- الهيدر -->
+            <header>
+                <!-- زر الرجوع (سهم لليمين لأن الاتجاه RTL) -->
+                <button class="icon-btn" onclick="goBack()" aria-label="رجوع">
+                    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" transform="rotate(180 12 12)"/></svg>
+                </button>
+                <div class="header-title" id="detail-header-title">المواصفات</div>
+                <div style="width: 40px;"></div> <!-- توازن المساحة -->
+            </header>
+
+            <main>
+                <!-- الصورة الكبيرة -->
+                <img src="" alt="" class="details-main-img" id="detail-main-img" onerror="handleImageError(this)">
+
+                <!-- قسم معلومات المنتج -->
+                <div class="product-info-section">
+                    <div class="info-row">
+                        <span class="info-label">اسم المنتج / الطراز</span>
+                        <span class="info-value title" id="detail-name"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">كود المنتج المرجعي</span>
+                        <span class="info-value" style="font-family: monospace; color: var(--brand-dark);" id="detail-code"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">الوصف المعتمد</span>
+                        <span class="info-value" id="detail-desc"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">الأبعاد القياسية</span>
+                        <span class="info-value" id="detail-dims" style="direction: ltr; text-align: right;"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">مواصفات الخامات</span>
+                        <span class="info-value" id="detail-materials"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">أبرز المميزات</span>
+                        <span class="info-value" id="detail-features"></span>
+                    </div>
+                </div>
+
+                <!-- معرض الصور -->
+                <div class="gallery-section">
+                    <div class="info-label" style="margin-bottom: 0.5rem;">صور إضافية للتوضيح</div>
+                    <div class="gallery-grid" id="detail-gallery">
+                        <!-- تُولد برمجياً -->
+                    </div>
+                </div>
+
+                <!-- أيقونات المواصفات -->
+                <div class="specs-icons-section" id="detail-specs-icons">
+                    <!-- تُولد برمجياً -->
+                </div>
+
+                <!-- مسافة للأسفل للراحة في التمرير -->
+                <div class="bottom-spacing"></div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- كود الجافاسكربت -->
+    <script>
+        // دالة مخصصة لمعالجة أخطاء الصور لضمان عدم ظهور أي صورة مكسورة للعميل
+        function handleImageError(img) {
+            img.onerror = null; // إيقاف التكرار
+            // استخدام خدمة placehold.co المضمونة لإنشاء صورة مؤقتة في حال فشل تحميل الصورة الأصلية
+            img.src = 'https://placehold.co/600x400/e8f4ef/2ca673?text=صورة+المنتج&font=tajawal';
+        }
+
+        /**
+         * قاعدة البيانات
+         * تم استخدام روابط Unsplash مستقرة ومجربة، مع وجود كود الفشل (Fallback) أعلاه لضمان العمل 100%
+         */
+        const data = {
+            categories: [
+                {
+                    id: 'lighting',
+                    name: 'أعمدة الإنارة',
+                    image: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                },
+                {
+                    id: 'seating',
+                    name: 'جلسات ومفروشات',
+                    image: 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                }
+            ],
+            products: [
+                {
+                    id: 'p1',
+                    categoryId: 'lighting',
+                    code: 'LGT-EP24V-001',
+                    name: 'عمود إنارة "لوسينت" المودرن',
+                    shortDesc: 'إضاءة محيطية مريحة للعين.',
+                    longDesc: 'تصميم هندسي نقي يوفر إضاءة دافئة مصممة بنظام LED مخفي يمنع التوهج المزعج في المساحات الخارجية.',
+                    dimensions: 'H: 2.5m | W: 15cm',
+                    materials: 'ألمنيوم نقي مصبوب، زجاج أكريليك، إضاءة LED مدمجة.',
+                    features: 'موفر للطاقة، مقاوم للماء والغبار (IP65)، زاوية إضاءة 360 درجة.',
+                    mainImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    gallery: [
+                        'https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1562664377-709f2c337eb2?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80'
+                    ],
+                    icons: [
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.2 14.2H4.8L12 5.8z"/></svg>', text: 'هيكل متين' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>', text: 'تثبيت سريع' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>', text: 'معتمد' }
+                    ]
+                },
+                {
+                    id: 'p2',
+                    categoryId: 'lighting',
+                    code: 'LGT-CL-320',
+                    name: 'فانوس "أندلسيا" الكلاسيكي',
+                    shortDesc: 'فانوس مستلهم من القصور العتيقة.',
+                    longDesc: 'فانوس يوفر إضاءة كلاسيكية تضفي جواً من الفخامة بفضل تفاصيله الدقيقة والزجاج المعالج الذي لا يحتفظ بالأتربة.',
+                    dimensions: 'H: 3.0m | 45x45 cm',
+                    materials: 'حديد زهر مقاوم للعوامل الجوية، زجاج معالج.',
+                    features: 'يتحمل العواصف، زجاج ضد التبصم، طلاء برونزي معتق ضد الصدأ.',
+                    mainImage: 'https://images.unsplash.com/photo-1510627498534-1242065bf2f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    gallery: [
+                        'https://images.unsplash.com/photo-1510627498534-1242065bf2f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1524334228333-0f6db392f8a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1562664377-709f2c337eb2?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80'
+                    ],
+                    icons: [
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.2 14.2H4.8L12 5.8z"/></svg>', text: 'مقاوم للصدأ' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>', text: 'وزن ثقيل' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>', text: 'جودة عالية' }
+                    ]
+                },
+                {
+                    id: 'p3',
+                    categoryId: 'seating',
+                    code: 'SET-WD-01',
+                    name: 'طقم جلوس "رويال تيك"',
+                    shortDesc: 'جلسة خشبية فاخرة.',
+                    longDesc: 'جلسة متكاملة من خشب التيك المعالج، تأتي مع وسائد سميكة ومريحة مغطاة بأقمشة خارجية قابلة للغسيل ومقاومة لتسرب المياه.',
+                    dimensions: 'W: 180cm | D: 80cm',
+                    materials: 'خشب طبيعي معالج (تيك)، أقمشة أكريليك خارجية.',
+                    features: 'خشب مقاوم للرطوبة والحشرات، أغطية وسائد قابلة للنزع، لا تتأثر بحرارة الشمس.',
+                    mainImage: 'https://images.unsplash.com/photo-1590209681387-9bbec1d13f01?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    gallery: [
+                        'https://images.unsplash.com/photo-1590209681387-9bbec1d13f01?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80'
+                    ],
+                    icons: [
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.2 14.2H4.8L12 5.8z"/></svg>', text: 'خشب معالج' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>', text: 'سهولة التنظيف' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>', text: 'ضمان الخامات' }
+                    ]
+                },
+                {
+                    id: 'p4',
+                    categoryId: 'seating',
+                    code: 'SET-MT-02',
+                    name: 'طقم طعام معدني "نوفا"',
+                    shortDesc: 'عملية في تصميم معدني شبكي.',
+                    longDesc: 'يجسد الأناقة البسيطة. الطاولة والكراسي مصنوعة بتقنية الشبك المعدني الدقيق الذي يمنع تجمع مياه الأمطار ويسهل إعادة ترتيبه.',
+                    dimensions: 'Ø: 120cm | H: 85cm',
+                    materials: 'صلب (Steel) مجلفن ومطلي حرارياً بطبقتين.',
+                    features: 'تصريف ذاتي للمياه، مقاوم تماماً للصدأ، كراسي قابلة للتكديس لتوفير المساحة.',
+                    mainImage: 'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    gallery: [
+                        'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        'https://images.unsplash.com/photo-1590209681387-9bbec1d13f01?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80'
+                    ],
+                    icons: [
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.2 14.2H4.8L12 5.8z"/></svg>', text: 'قابل للتكديس' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>', text: 'لا يصدأ' },
+                        { svg: '<svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>', text: 'عملي جداً' }
+                    ]
+                }
+            ]
+        };
+
+        let selectedCategory = null;
+
+        function initApp() {
+            renderCategories();
+            renderProducts();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+
+            data.categories.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => selectCategory(cat.id, card);
+                
+                card.innerHTML = `
+                    <img src="${cat.image}" class="category-img" alt="${cat.name}" onerror="handleImageError(this)">
+                    <div class="category-info">
+                        <div class="category-name">${cat.name}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectCategory(catId, cardElement) {
+            document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+            
+            if (selectedCategory === catId) {
+                selectedCategory = null;
+                document.getElementById('products-section-title').textContent = 'قائمة المنتجات';
+            } else {
+                selectedCategory = catId;
+                cardElement.classList.add('selected');
+                const catName = data.categories.find(c => c.id === catId).name;
+                document.getElementById('products-section-title').textContent = `تصنيف: ${catName}`;
+            }
+            
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+
+            const filteredProducts = selectedCategory 
+                ? data.products.filter(p => p.categoryId === selectedCategory)
+                : data.products;
+
+            filteredProducts.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => openProductDetails(prod.id);
+                
+                const miniIcons = `
+                    <span><svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.2 14.2H4.8L12 5.8z"/></svg></span>
+                    <span><svg viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></span>
+                `;
+
+                card.innerHTML = `
+                    <img src="${prod.mainImage}" class="product-card-img" alt="${prod.name}" onerror="handleImageError(this)">
+                    <div class="product-card-info">
+                        <div class="product-card-title">${prod.name}</div>
+                        <div class="product-card-desc">${prod.shortDesc}</div>
+                        <div class="product-spec-icons">
+                            ${miniIcons}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openProductDetails(productId) {
+            const prod = data.products.find(p => p.id === productId);
+            if (!prod) return;
+
+            document.getElementById('detail-main-img').src = prod.mainImage;
+            document.getElementById('detail-name').textContent = prod.name;
+            document.getElementById('detail-desc').textContent = prod.longDesc;
+            document.getElementById('detail-dims').textContent = prod.dimensions;
+            document.getElementById('detail-materials').textContent = prod.materials;
+            document.getElementById('detail-features').textContent = prod.features;
+            document.getElementById('detail-code').textContent = prod.code;
+
+            const galleryContainer = document.getElementById('detail-gallery');
+            galleryContainer.innerHTML = '';
+            prod.gallery.forEach(imgSrc => {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.className = 'gallery-img';
+                img.setAttribute('onerror', 'handleImageError(this)');
+                galleryContainer.appendChild(img);
+            });
+
+            const iconsContainer = document.getElementById('detail-specs-icons');
+            iconsContainer.innerHTML = '';
+            prod.icons.forEach(iconObj => {
+                const iconBox = document.createElement('div');
+                iconBox.className = 'spec-icon-box';
+                iconBox.innerHTML = `
+                    ${iconObj.svg}
+                    <div class="spec-icon-desc">${iconObj.text}</div>
+                `;
+                iconsContainer.appendChild(iconBox);
+            });
+
+            document.getElementById('view-home').classList.remove('active');
+            document.getElementById('view-details').classList.add('active');
+            
+            // التأكد من أن التمرير في المحاكي الداخلي يعود للأعلى
+            window.scrollTo(0, 0);
+            document.querySelector('.container').scrollTo(0, 0);
+        }
+
+        function goBack() {
+            document.getElementById('view-details').classList.remove('active');
+            document.getElementById('view-home').classList.add('active');
+            window.scrollTo(0, 0);
+            document.querySelector('.container').scrollTo(0, 0);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+    </script>
+</body>
+</html>
